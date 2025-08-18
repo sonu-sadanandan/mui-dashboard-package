@@ -3,6 +3,11 @@ default:
   tags:
     - pc2-services
 
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
 stages:
   - build
   - publish
@@ -10,10 +15,9 @@ stages:
 build:
   stage: build
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
   script:
-    - npm install
     - npm ci --no-audit --fund=false
     - npm run build
   artifacts:

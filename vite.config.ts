@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
       : {
           build: {
             lib: {
-              entry: resolve(__dirname, "src/index.ts"),
+              entry: resolve(__dirname, "src/index.tsx"),
               name: "MuiDashboard",
               formats: ["es", "cjs"],
               fileName: (fmt) => (fmt === "es" ? "index.esm.js" : "index.cjs"),

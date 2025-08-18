@@ -1,6 +1,7 @@
 {
   "name": "@pc2/mui-dashboard",
-  "version": "0.0.3",
+  "private": false,
+  "version": "0.0.4",
   "type": "module",
   "description": "Reusable React UI components",
   "main": "dist/index.cjs",

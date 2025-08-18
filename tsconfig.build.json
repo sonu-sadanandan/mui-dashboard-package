@@ -10,5 +10,10 @@
     "stripInternal": true
   },
   "include": ["src"],
-  "exclude": ["**/*.test.*", "**/__tests__/**", "src/**/stories/**", "demo/**"]
+  "exclude": [
+    "**/*.test.*",
+    "**/__tests__/**",
+    "src/**/stories/**",
+    "examples/**"
+  ]
 }

@@ -1,5 +1,7 @@
 default:
   image: node:latest
+  tags:
+    - pc2-services
 
 stages:
   - build

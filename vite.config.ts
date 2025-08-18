@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
+      entry: resolve(__dirname, "src/index.tsx"),
       name: "MuiDashboard",
       formats: ["es", "cjs"],
       fileName: (format) => (format === "es" ? "index.esm.js" : "index.cjs"),

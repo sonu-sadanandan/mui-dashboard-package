@@ -70,8 +70,24 @@ import { Dashboard, Widget } from "@pc2/mui-dashboard";
 
 export default function App() {
   return (
-    <Dashboard>
-      <Widget title="Hello" />
+    <Dashboard
+      storageKey="my.dashboard" // optional: where layout is saved (localStorage)
+      mode="dark" // "system" | "light" | "dark" (default: "system")
+    >
+      <Widget
+        id="project-list"
+        name="Project list"
+        description="Shows projects"
+      >
+        <div>Project list content</div>
+      </Widget>
+      {/* You can also pass the Widget JSX component along with the props */}
+      <Widget
+        id={AnalogClockID}
+        name={AnalogClockNAME}
+        description={AnalogClockDESCRIPTION}
+        component={<AnalogClock />}
+      />
     </Dashboard>
   );
 }
@@ -102,3 +118,14 @@ install:
 - If your instance restricts job tokens, use a **Deploy Token** instead and inject it as a CI variable (`NPM_TOKEN`).
 
 ---
+
+## To contribute to this package
+
+After the necessary changes, do the following :
+
+```
+# bump version in package.json
+git commit -am "chore(release): v0.0.X"
+git tag v0.0.X
+git push origin HEAD --tags
+```

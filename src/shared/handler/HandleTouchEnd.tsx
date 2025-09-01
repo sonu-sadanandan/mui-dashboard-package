@@ -1,4 +1,3 @@
-// handleTouchEnd.tsx
 import type React from "react";
 import type { WidgetConfig } from "../../components/Widget";
 import { PositionType } from "../../types/types";

@@ -7,6 +7,7 @@ export interface WidgetContent {
   dataSnackId?: string;
   projectId?: string;
   projectName?: string;
+  category?: string;
   name: string;
   description: string;
   content: (data: any) => JSX.Element;

@@ -78,6 +78,7 @@ export default function App() {
         id="project-list"
         name="Project list"
         description="Shows projects"
+        category="Mit-arbeiter"
       >
         <div>Project list content</div>
       </Widget>
@@ -92,6 +93,8 @@ export default function App() {
   );
 }
 ```
+
+## To see a detailed example of how to use the <Dashboard/> and <Widget/> components, see the code in ./examples/App.tsx.
 
 TypeScript types are bundled, so imports are typed out of the box.
 
@@ -125,6 +128,8 @@ After the necessary changes, do the following :
 
 ```
 # bump version in package.json
+npm version 0.0.X --no-git-tag-version
+git add package.json package-lock.json
 git commit -am "chore(release): v0.0.X"
 git tag v0.0.X
 git push origin HEAD --tags

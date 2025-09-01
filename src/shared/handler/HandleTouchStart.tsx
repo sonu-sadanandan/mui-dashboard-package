@@ -1,4 +1,3 @@
-// handleTouchStart.tsx
 import type React from "react";
 import type { WidgetConfig, WidgetContent } from "../../components/Widget";
 

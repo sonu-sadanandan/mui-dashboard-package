@@ -3,18 +3,18 @@ import { PositionType } from "../../types/types";
 import type { WidgetConfig } from "../../components/Widget";
 
 export type ReconfigureDeps = {
-  /** Current dragged item (if any) */
+  // Current dragged item (if any)
   dragConfig: WidgetConfig | null;
-  /** Clear/set the dragged item */
+  // Clear/set the dragged item
   setDragConfig: (c: WidgetConfig | null) => void;
 
-  /** Current dashboard config state (mutable array as in your original code) */
+  // Current dashboard config state (mutable array)
   configState: WidgetConfig[];
 
-  /** Helper to find index by id from current state */
+  // Helper to find index by id from current state
   getConfigIndex: (id: string | null) => number;
 
-  /** Your existing function that normalizes rows/cols/levels + persists to storage */
+  // Existing function that normalizes rows/cols/levels + persists to storage
   updateConfig: () => void;
 };
 
@@ -50,7 +50,6 @@ export default function reconfigurePosition(
     configState[idx].position = { row, column, level };
   };
   const setWidth = (w: number) => {
-    // Only set width when you mean to (kept from your original logic)
     (configState[idx] as any).width = w as any;
   };
   const showTrue = () => {

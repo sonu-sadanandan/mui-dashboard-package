@@ -1,9 +1,8 @@
-// handleTouchMove.tsx
 import type React from "react";
 
 export type TouchMoveDeps = {
   edit: boolean;
-  drawerWidth: number; // width of your side drawer in px
+  drawerWidth: number;
   setTouchPreviewPosition: (y: number) => void;
   updateTouchDropElement: (el: HTMLElement | null) => void;
 };

@@ -1,10 +1,9 @@
-// src/shared/func/updateTouchDropElement.ts
 import { PositionType } from "../../types/types";
 
 export type UpdateTouchDeps = {
-  /** Previously highlighted drop target (if any) */
+  // Previously highlighted drop target (if any) */
   touchDropElement: HTMLElement | null;
-  /** Setter to store the current highlighted drop target */
+  // Setter to store the current highlighted drop target */
   setTouchDropElement: (el: HTMLElement | null) => void;
 };
 
@@ -23,7 +22,7 @@ export default function updateTouchDropElement(
     // If it's a line indicator, lower z-index and hide
     if (touchDropElement.classList.contains("drop-indicator-line")) {
       const type = touchDropElement.getAttribute("data-type");
-      // NEW_ROW lines sit slightly below NEW_COLUMN lines in your original logic
+      // NEW_ROW lines sit slightly below NEW_COLUMN lines.
       if (type === String(PositionType.NEW_ROW)) {
         touchDropElement.style.zIndex = "5";
       } else {

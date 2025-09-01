@@ -1,4 +1,3 @@
-// handleColumn.tsx
 import React, { type DragEvent, type JSX } from "react";
 import { Badge, Box, Button, ButtonGroup, Grid } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";

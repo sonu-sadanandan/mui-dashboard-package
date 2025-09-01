@@ -15,9 +15,6 @@ import {
   Alert,
   Menu,
   MenuItem,
-  List,
-  ListItemButton,
-  ListItemText,
 } from "@mui/material";
 
 // Icon imports
@@ -38,6 +35,7 @@ import {
 import customClasses from "./css/custom.module.css";
 import { type WidgetConfig, type WidgetContent } from "./components/Widget";
 import { PositionType } from "./types/types";
+import type { DefaultWidgetPosition } from "./types/types";
 import { periodicHook } from "./shared/func/periodicHook";
 import { handleRow } from "./shared/handler/HandleRow";
 import { handleColumn } from "./shared/handler/HandleColumn";
@@ -48,7 +46,9 @@ import handleTouchStart from "./shared/handler/HandleTouchStart";
 import handleTouchMove from "./shared/handler/HandleTouchMove";
 import handleTouchEnd from "./shared/handler/HandleTouchEnd";
 import updateTouchDropElement from "./shared/func/UpdateTouchDropElement";
-
+import { computeDefaultLayout } from "./shared/func/seedDefaultLayout";
+import AddWidgetDialog from "./components/AddWidgetDialog";
+import type { AddableWidget } from "./components/AddWidgetDialog";
 /**
  * Public props for the package consumer.
  * - children: a list of <Widget id name description>CustomComponent</Widget>
@@ -61,6 +61,7 @@ export type DashboardProps = {
   onConfigChange?: (configs: WidgetConfig[]) => void;
   mode?: "system" | "light" | "dark";
   themeOptions?: ThemeOptions;
+  defaultLayout?: DefaultWidgetPosition[];
 };
 
 type NewWidgetRef = {
@@ -75,8 +76,8 @@ export default function Dashboard({
   onConfigChange,
   mode = "system",
   themeOptions,
+  defaultLayout,
 }: DashboardProps): JSX.Element {
-  // const authData: AuthData = React.useContext(AuthContext);
   const loginStatus = true;
 
   // ---------- Local state ----------
@@ -170,10 +171,6 @@ export default function Dashboard({
     onConfigChange?.(cfgs);
   }
 
-  /**
-   * Normalize + persist the current configState.
-   * This keeps your original logic (reindex row/col/level; hide = -1).
-   */
   const updateConfig = React.useCallback(
     (state?: WidgetConfig[]): void => {
       const source = state ?? configState;
@@ -243,11 +240,13 @@ export default function Dashboard({
         name,
         description = "",
         component,
+        category,
       } = (node.props ?? {}) as {
         id?: string;
         name?: string;
         description?: string;
         component?: React.ReactNode; // optional: if consumer passes <Widget component={...} />
+        category?: string;
         children?: React.ReactNode;
       };
       if (!id || !name) return;
@@ -258,11 +257,12 @@ export default function Dashboard({
           ? component
           : (node as React.ReactElement<any>).props.children;
 
-      // IMPORTANT: your Widget.tsx expects a function at `content`
+      // IMPORTANT: Widget.tsx expects a function at `content`
       const contentObj: WidgetContent = {
         id,
         name,
         description,
+        category: category ?? "General",
         // Make it a function that returns the provided element
         content: () => <>{childNode}</>,
       } as unknown as WidgetContent;
@@ -314,18 +314,44 @@ export default function Dashboard({
       return;
     }
 
-    // Default: place all widgets in a single column order (row 0, col 0, stacked by level)
-    const initial: WidgetConfig[] = contents.map((c, i) => ({
-      id: c.id,
-      width: 12,
-      show: true,
-      position: { row: 0, column: 0, level: i },
-      data: null,
-    }));
+    // First run: seed from props.defaultLayout if provided, else compute.
+    const childIds = contents.map((c) => c.id);
+
+    let initial: WidgetConfig[] = [];
+
+    if (defaultLayout && defaultLayout.length) {
+      // Map consumer positions -> internal shape; keep only IDs that exist in children
+      const fromProps = defaultLayout
+        .filter((p) => childIds.includes(p.widgetId))
+        .map<WidgetConfig>((p) => ({
+          id: p.widgetId,
+          width: p.width ?? 12,
+          show: p.show ?? true,
+          position: { row: p.row, column: p.column, level: p.level },
+          data: null,
+        }));
+
+      // Append any child IDs not covered by defaultLayout using a computed layout
+      const covered = new Set(fromProps.map((c) => c.id));
+      const missingIds = childIds.filter((id) => !covered.has(id));
+      const computed = computeDefaultLayout(missingIds, {
+        columns: 2,
+        showByDefault: true,
+      });
+
+      initial = [...fromProps, ...computed];
+    } else {
+      // No defaultLayout provided → fall back to computed 2-column layout
+      initial = computeDefaultLayout(childIds, {
+        columns: 2,
+        showByDefault: true,
+      });
+    }
+
     setConfigState(initial);
     saveStoredConfig(initial);
     updateInitialLoadDataSnackConfig(true);
-  }, [initialLoadDataSnacks, contents]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [initialLoadDataSnacks, contents, defaultLayout]);
 
   // ---------- Leave edit mode -> reload stored config ----------
   React.useEffect(() => {
@@ -334,7 +360,7 @@ export default function Dashboard({
     if (stored && stored.length) {
       setConfigState(stored);
     }
-  }, [edit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [edit]);
 
   // ---------- Periodic refresh (only when not editing) ----------
   periodicHook(() => {
@@ -402,7 +428,6 @@ export default function Dashboard({
       });
     }
 
-    // Now move it into place and show it.
     // Defer one tick so the new entry is in state before reconfigure runs.
     setTimeout(() => {
       const idxNow = getConfigIndex(id);
@@ -500,10 +525,19 @@ export default function Dashboard({
     ]
   );
 
-  const availableToAdd = contents.filter((c) => {
-    const idx = getConfigIndex(c.id);
-    return idx < 0 || !configState[idx].show;
-  });
+  const availableToAdd: AddableWidget[] = React.useMemo(() => {
+    return contents
+      .filter((c) => {
+        const idx = getConfigIndex(c.id);
+        return idx < 0 || !configState[idx].show;
+      })
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        description: c.description,
+        category: (c as any).category ?? "General",
+      }));
+  }, [contents, configState]);
 
   // ---------- UI ----------
   return (
@@ -511,29 +545,12 @@ export default function Dashboard({
       <ThemeProvider theme={theme}>
         <CssBaseline />
         {/* Inline, package-owned widget selector (no external dependency) */}
-        <Dialog open={addWidgetOpen} onClose={closeDataSnackSelector} fullWidth>
-          <DialogTitle>Select a widget to add</DialogTitle>
-          <DialogContent dividers>
-            <List dense disablePadding>
-              {availableToAdd.map((c) => (
-                <ListItemButton
-                  key={c.id}
-                  onClick={() => addDataSnackToConfig(c.id)}
-                >
-                  <ListItemText primary={c.name} secondary={c.description} />
-                </ListItemButton>
-              ))}
-              {availableToAdd.length === 0 ? (
-                <Typography variant="body2" sx={{ opacity: 0.7, p: 1 }}>
-                  All widgets are already on the dashboard.
-                </Typography>
-              ) : null}
-            </List>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={closeDataSnackSelector}>Close</Button>
-          </DialogActions>
-        </Dialog>
+        <AddWidgetDialog
+          open={addWidgetOpen}
+          onClose={closeDataSnackSelector}
+          widgets={availableToAdd}
+          onSelect={(id) => addDataSnackToConfig(id)}
+        />
 
         {loginStatus ? (
           <div

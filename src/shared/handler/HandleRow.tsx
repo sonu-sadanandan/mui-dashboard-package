@@ -1,4 +1,3 @@
-// handleRow.tsx
 import React, { type DragEvent, type JSX } from "react";
 import { Box, Button, Grid } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -8,7 +7,7 @@ import customClasses from "../../css/custom.module.css";
 import { PositionType } from "../../types/types";
 import calculateColumnWidth from "../func/calculateColumnWidth";
 
-/** Visibility flags per breakpoint for the "new column" add buttons */
+/* Visibility flags per breakpoint for the "new column" add buttons */
 type ColVisibility = {
   xs: boolean;
   sm: boolean;
@@ -83,8 +82,8 @@ export type HandleRowArgs = {
   ) => void;
 
   /**
-   * Provide the renderer for a column (your handleColumn binding).
-   * Keeps this file independent of your column implementation.
+   * Provide the renderer for a column (handleColumn binding).
+   * Keeps this file independent of column implementation.
    */
   renderColumn: (
     column: WidgetConfig[],
@@ -231,154 +230,3 @@ export function handleRow({
     );
   });
 }
-
-/* // Render a row of the config grid
-export function handleRow(
-  row: WidgetConfig[][],
-  rowIndex: number
-): JSX.Element[] {
-  return row.map((column: WidgetConfig[], columnIndex: number) => {
-    // Build one column at a time
-    const widths: {
-      xs: number;
-      sm: number;
-      md: number;
-      lg: number;
-      xl: number;
-    } = calculateColumnWidth(row.length, columnIndex, edit);
-    const show: {
-      xs: boolean;
-      sm: boolean;
-      md: boolean;
-      lg: boolean;
-      xl: boolean;
-    } = canCreateNewColumn(row.length, rowIndex);
-    // Sort elements in column by level
-    column.sort(
-      (config1: WidgetConfig, config2: WidgetConfig) =>
-        config1.position.level - config2.position.level
-    );
-    const newDataSnackColDisplay: {
-      xs: string;
-      sm: string;
-      md: string;
-      lg: string;
-      xl: string;
-    } = {
-      xs:
-        edit && show.xs && (dragConfig === null || dragConfig.show === true)
-          ? "block"
-          : "none",
-      sm:
-        edit && show.sm && (dragConfig === null || dragConfig.show === true)
-          ? "block"
-          : "none",
-      md:
-        edit && show.md && (dragConfig === null || dragConfig.show === true)
-          ? "block"
-          : "none",
-      lg:
-        edit && show.lg && (dragConfig === null || dragConfig.show === true)
-          ? "block"
-          : "none",
-      xl:
-        edit && show.xl && (dragConfig === null || dragConfig.show === true)
-          ? "block"
-          : "none",
-    };
-    return (
-      <React.Fragment key={columnIndex}>
-        {columnIndex === 0 ? (
-          <>
-            <Box
-              className={customClasses.addDataSnackButtonCol}
-              sx={{
-                display: newDataSnackColDisplay,
-              }}
-            >
-              <Button
-                variant="text"
-                onClick={() => {
-                  openDataSnackSelector({
-                    position: PositionType.NEW_COLUMN,
-                    end: false,
-                    config: column[0],
-                  });
-                }}
-                className="drop-indicator drop-indicator-button"
-                data-type={PositionType.SWITCH}
-                data-config={JSON.stringify(column[0])}
-                onDragEnter={(event: DragEvent<HTMLButtonElement>) => {
-                  event.currentTarget.style.background = "#bbdefb";
-                }}
-                onDragLeave={(event: DragEvent<HTMLButtonElement>) => {
-                  event.currentTarget.style.background = "none";
-                }}
-                onDrop={(event: DragEvent<HTMLButtonElement>) => {
-                  event.currentTarget.style.background = "none";
-                  reconfigurePosition(
-                    PositionType.NEW_COLUMN,
-                    false,
-                    column[0]
-                  );
-                }}
-              >
-                <AddIcon />
-              </Button>
-            </Box>
-          </>
-        ) : (
-          <span style={{ display: "none" }}></span>
-        )}
-        <Grid
-          sx={{
-            // Set grid to 100% height structure 
-            display: "flex",
-            flexDirection: "column",
-          }}
-          size={{
-            xs: widths.xs,
-            sm: widths.sm,
-            md: widths.md,
-            lg: widths.lg,
-            xl: widths.xl,
-          }}
-        >
-          {handleColumn(column, rowIndex, columnIndex)}
-        </Grid>
-        <Box
-          className={customClasses.addDataSnackButtonCol}
-          sx={{
-            display: newDataSnackColDisplay,
-          }}
-        >
-          <Button
-            variant="text"
-            onClick={() => {
-              openDataSnackSelector({
-                position: PositionType.NEW_COLUMN,
-                end: true,
-                config: column[0],
-              });
-            }}
-            className="drop-indicator drop-indicator-button"
-            data-type={PositionType.SWITCH}
-            data-config={JSON.stringify(column[0])}
-            onDragEnter={(event: DragEvent<HTMLButtonElement>) => {
-              event.currentTarget.style.background = "#bbdefb";
-            }}
-            onDragLeave={(event: DragEvent<HTMLButtonElement>) => {
-              event.currentTarget.style.background = "none";
-            }}
-            onDrop={(event: DragEvent<HTMLButtonElement>) => {
-              event.currentTarget.style.background = "none";
-              reconfigurePosition(PositionType.NEW_COLUMN, true, column[0]);
-            }}
-          >
-            <AddIcon />
-          </Button>
-        </Box>
-      </React.Fragment>
-    );
-  });
-}*/

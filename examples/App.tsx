@@ -38,7 +38,6 @@ export default function Example() {
 
   return (
     <Box sx={{ p: 2 }}>
-      {/* Host-owned toolbar */}
       <Stack
         direction="row"
         justifyContent="flex-end"

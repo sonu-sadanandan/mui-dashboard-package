@@ -6,4 +6,5 @@
 
 export { default as Dashboard } from "./Dashboard";
 export { default as Widget } from "./components/Widget";
+export { default as TableWidget } from "./Widgets/TableWidget";
 export type { WidgetContent, WidgetConfig } from "./components/Widget";

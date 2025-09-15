@@ -5,7 +5,12 @@ import DoneIcon from "@mui/icons-material/Done";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
-import { Dashboard, Widget, type DashboardHandle } from "@pc2/mui-dashboard";
+import {
+  Dashboard,
+  Widget,
+  type DashboardHandle,
+  TableWidget,
+} from "@pc2/mui-dashboard";
 
 import DigitalClock, {
   DigitalClockID,
@@ -18,7 +23,7 @@ import AnalogClock, {
   AnalogClockID,
   AnalogClockNAME,
 } from "./Widgets/AnalogClock";
-
+import { tableData, tableHeaders } from "./testData/tableData";
 const storageKey = "dataSnackConfig";
 
 export default function Example() {
@@ -161,6 +166,15 @@ export default function Example() {
           description={AnalogClockDESCRIPTION}
           component={<AnalogClock />}
           category="Time"
+        />
+
+        <TableWidget
+          id="my-widget"
+          name="Dense Table Widget"
+          description="This widget displays a table"
+          headers={tableHeaders}
+          data={tableData}
+          category="Data"
         />
       </Dashboard>
     </Box>

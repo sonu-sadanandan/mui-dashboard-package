@@ -98,13 +98,6 @@ const Dashboard = React.forwardRef<DashboardHandle, DashboardProps>(
     const [internalEdit, _] = React.useState(false);
     const isControlledEdit = typeof editMode === "boolean"; // Controlled edit mode bridge
     const edit = isControlledEdit ? (editMode as boolean) : internalEdit;
-    // const setEditMode = React.useCallback(
-    //   (next: boolean) => {
-    //     if (!isControlledEdit) setInternalEdit(next);
-    //     onEditModeChange?.(next);
-    //   },
-    //   [isControlledEdit, onEditModeChange]
-    // );
     const [dragConfig, setDragConfig] = React.useState<WidgetConfig | null>(
       null
     );
@@ -256,39 +249,51 @@ const Dashboard = React.forwardRef<DashboardHandle, DashboardProps>(
       React.Children.forEach(children, (node) => {
         if (!React.isValidElement(node)) return;
 
+        const t: any = node.type as any;
+
+        // Look for the adapter on the component or common wrappers (memo/forwardRef)
+        const adaptFn =
+          t?.__asDashboardWidget ||
+          t?.type?.__asDashboardWidget || // React.memo(...)
+          t?.render?.__asDashboardWidget; // React.forwardRef(...)
+
+        if (typeof adaptFn === "function") {
+          const adapted = adaptFn(node.props);
+          if (!adapted?.id || !adapted?.name || !adapted?.component) return;
+          list.push({
+            id: adapted.id,
+            name: adapted.name,
+            description: adapted.description ?? "",
+            category: adapted.category ?? "General",
+            content: () => <>{adapted.component}</>,
+          } as WidgetContent);
+          return;
+        }
+
+        // Fallback: <Widget> pattern using children/component
         const {
           id,
           name,
           description = "",
           component,
           category,
-        } = (node.props ?? {}) as {
-          id?: string;
-          name?: string;
-          description?: string;
-          component?: React.ReactNode; // optional: if consumer passes <Widget component={...} />
-          category?: string;
-          children?: React.ReactNode;
-        };
+        } = node.props as any;
         if (!id || !name) return;
 
-        // Prefer an explicit `component` prop if supplied; otherwise use children
-        const childNode: React.ReactNode =
+        const childNode =
           typeof component !== "undefined"
             ? component
             : (node as React.ReactElement<any>).props.children;
 
-        // IMPORTANT: Widget.tsx expects a function at `content`
-        const contentObj: WidgetContent = {
+        if (childNode == null) return;
+
+        list.push({
           id,
           name,
           description,
           category: category ?? "General",
-          // Make it a function that returns the provided element
           content: () => <>{childNode}</>,
-        } as unknown as WidgetContent;
-
-        list.push(contentObj);
+        } as WidgetContent);
       });
 
       setContents(list);
@@ -327,6 +332,33 @@ const Dashboard = React.forwardRef<DashboardHandle, DashboardProps>(
         return merged;
       });
     }, [contents, initialLoadDataSnacks, initialLoadDataSnackConfig]);
+
+    // Hide configs whose id isn't present in current children
+    React.useEffect(() => {
+      if (!contents.length) return;
+      const valid = new Set(contents.map((c) => c.id));
+
+      setConfigState((prev) => {
+        let changed = false;
+        const next = prev.map((cfg) => {
+          if (valid.has(cfg.id)) return cfg;
+          if (!cfg.show && cfg.position.row === -1) return cfg; // already hidden
+          changed = true;
+          return {
+            ...cfg,
+            show: false,
+            position: { row: -1, column: -1, level: -1 },
+          };
+        });
+        if (changed) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(next));
+          } catch {}
+          onConfigChange?.(next);
+        }
+        return next;
+      });
+    }, [contents]);
 
     // ---------- Initial config load (from storage or default from children order) ----------
     React.useEffect(() => {

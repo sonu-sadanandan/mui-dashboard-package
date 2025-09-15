@@ -1,11 +1,20 @@
 import React, { type DragEvent, type JSX } from "react";
-import { Box, Button, Grid } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 
 import { type WidgetConfig } from "../../components/Widget";
 import customClasses from "../../css/custom.module.css";
 import { PositionType } from "../../types/types";
-import calculateColumnWidth from "../func/calculateColumnWidth";
+
+/** TUNE HERE: minimum card width and max columns per breakpoint */
+const MIN_CARD_WIDTH_PX = 260; // cards won't shrink below this
+// const MAX_COLS = {
+//   xs: 1,
+//   sm: 2,
+//   md: 3,
+//   lg: 5, // e.g., allow 5 columns on large
+//   xl: 6, // and 6 on extra large; bump as you like
+// } as const;
 
 /* Visibility flags per breakpoint for the "new column" add buttons */
 type ColVisibility = {
@@ -17,21 +26,14 @@ type ColVisibility = {
 };
 
 /**
- * Pure helper: decide if a new column can be created at each breakpoint.
- * Depends only on current row/column count + current drag state + configState.
+ * Decide if a new column button should be visible.
+ * We no longer cap at 4; show whenever editing (plus the existing "moveItem" relaxation).
  */
 function canCreateNewColumn(
-  columnCount: number,
   rowIndex: number,
   configState: WidgetConfig[],
   dragConfig: WidgetConfig | null
 ): ColVisibility {
-  const xs = false;
-  const sm = false;
-  const md = columnCount < 2;
-  const lg = columnCount < 3;
-  const xl = columnCount < 4;
-
   // Count how many items in this row share the same column as the dragged item
   let itemCount = 0;
   if (dragConfig) {
@@ -44,17 +46,17 @@ function canCreateNewColumn(
       }
     }
   }
-
-  // Allow creating a "new" column if we're effectively moving within the row
   const moveItem =
     !!dragConfig && dragConfig.position.row === rowIndex && itemCount === 1;
 
+  // Show on md+ when editing or moving; hide on xs/sm unless it's the first cell
+  // You can relax this further if you want buttons on mobile, too.
   return {
-    xs,
-    sm,
-    md: md || moveItem,
-    lg: lg || moveItem,
-    xl: xl || moveItem,
+    xs: false,
+    sm: false,
+    md: true || moveItem,
+    lg: true || moveItem,
+    xl: true || moveItem,
   };
 }
 
@@ -104,21 +106,12 @@ export function handleRow({
   renderColumn,
 }: HandleRowArgs): JSX.Element[] {
   return row.map((column: WidgetConfig[], columnIndex: number) => {
-    // Widths per breakpoint for this column slot
-    const widths = calculateColumnWidth(row.length, columnIndex, edit);
-
-    // Can we create a new column here?
-    const show = canCreateNewColumn(
-      row.length,
-      rowIndex,
-      configState,
-      dragConfig
-    );
-
     // Sort elements in column by level (top to bottom)
     column.sort(
       (a: WidgetConfig, b: WidgetConfig) => a.position.level - b.position.level
     );
+
+    const show = canCreateNewColumn(rowIndex, configState, dragConfig);
 
     const newDataSnackColDisplay = {
       xs:
@@ -142,6 +135,15 @@ export function handleRow({
           ? "block"
           : "none",
     } as const;
+
+    // Compute max width caps per breakpoint to enforce "max columns"
+    // const maxWidth = {
+    //   xs: `${100 / MAX_COLS.xs}%`,
+    //   sm: `${100 / MAX_COLS.sm}%`,
+    //   md: `${100 / MAX_COLS.md}%`,
+    //   lg: `${100 / MAX_COLS.lg}%`,
+    //   xl: `${100 / MAX_COLS.xl}%`,
+    // } as const;
 
     return (
       <React.Fragment key={columnIndex}>
@@ -181,19 +183,19 @@ export function handleRow({
           <span style={{ display: "none" }} />
         )}
 
-        {/* The actual column content container */}
-        <Grid
-          sx={{ display: "flex", flexDirection: "column" }}
-          size={{
-            xs: widths.xs,
-            sm: widths.sm,
-            md: widths.md,
-            lg: widths.lg,
-            xl: widths.xl,
+        {/* Column wrapper — auto-fit Flex item */}
+        <Box
+          className="dashboard-flex-col"
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            boxSizing: "border-box",
+            flex: `1 1 ${MIN_CARD_WIDTH_PX}px`,
+            minWidth: `${MIN_CARD_WIDTH_PX}px`,
           }}
         >
           {renderColumn(column, rowIndex, columnIndex)}
-        </Grid>
+        </Box>
 
         {/* Add button AFTER this column */}
         <Box

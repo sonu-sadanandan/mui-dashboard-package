@@ -1,5 +1,5 @@
 import React, { type DragEvent, type JSX } from "react";
-import { Badge, Box, Button, ButtonGroup, Grid } from "@mui/material";
+import { Badge, Box, Button, ButtonGroup } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -77,21 +77,22 @@ export function handleColumn({
   );
 
   return column.map((config: WidgetConfig, index: number) => {
-    // Render all components in a column from top to bottom
-    let content: WidgetContent | null =
+    const content: WidgetContent | null =
       contents.find((item) => item.id === config.id) ?? null;
+    if (content === null) return <React.Fragment key={config.id} />;
 
-    return content === null ? (
-      <React.Fragment key={config.id} />
-    ) : (
-      <Grid
-        container
+    return (
+      <Box
+        key={config.id}
         sx={{
           mb: column.length - 1 > index ? 2 : 0,
-          flexGrow: 1, // Set grid to 100% height structure
+          display: "flex",
+          flexDirection: "column",
+          flexGrow: 1,
+          minWidth: 0,
         }}
-        key={config.id}
       >
+        {/* Add-button above first item in this column */}
         {index === 0 ? (
           <Box
             className={customClasses.addDataSnackButtonRow}
@@ -136,6 +137,7 @@ export function handleColumn({
           </Box>
         ) : null}
 
+        {/* Mobile arrow controls */}
         <Box
           sx={{
             width: "100%",
@@ -234,10 +236,8 @@ export function handleColumn({
           </ButtonGroup>
         </Box>
 
-        <Grid
-          sx={{ height: edit ? "auto" : "100%" }} // Set grid to 100% height structure
-          size={12}
-        >
+        {/* Widget card wrapper */}
+        <Box sx={{ height: edit ? "auto" : "100%", width: "100%" }}>
           <div
             draggable={edit && !isSmallScreen()}
             onDragStart={handleDragStart}
@@ -249,7 +249,7 @@ export function handleColumn({
             style={{
               cursor: edit ? "move" : "inherit",
               position: "relative",
-              zIndex: "20",
+              zIndex: 20,
               touchAction: edit && !isSmallScreen() ? "none" : "auto",
               height: "100%",
             }}
@@ -282,8 +282,9 @@ export function handleColumn({
               <Widget content={content} config={config} />
             </Badge>
           </div>
-        </Grid>
+        </Box>
 
+        {/* Add-button below this item */}
         <Box
           className={customClasses.addDataSnackButtonRow}
           sx={{ display: edit ? "block" : "none" }}
@@ -316,7 +317,7 @@ export function handleColumn({
             <AddIcon />
           </Button>
         </Box>
-      </Grid>
+      </Box>
     );
   });
 }

@@ -94,7 +94,7 @@ export default function App() {
 }
 ```
 
-## To see a detailed example of how to use the <Dashboard/> and <Widget/> components, see the code in ./examples/App.tsx.
+### To see a detailed example of how to use the `<Dashboard/>` and `<Widget/>` components, see the code in `./examples/App.tsx`.
 
 TypeScript types are bundled, so imports are typed out of the box.
 

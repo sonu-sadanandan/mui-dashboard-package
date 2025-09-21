@@ -10,6 +10,7 @@ import {
   Widget,
   type DashboardHandle,
   TableWidget,
+  GaugeWidget,
 } from "@pc2/mui-dashboard";
 
 import DigitalClock, {
@@ -35,6 +36,7 @@ export default function Example() {
   // simple options menu state
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);
+  const [value, _] = React.useState(59);
 
   return (
     <Box sx={{ p: 2 }}>
@@ -85,11 +87,10 @@ export default function Example() {
             variant="contained"
             startIcon={<DoneIcon />}
             onClick={() => setEdit(false)}
-            // mimic your old floating "Finish" button UX
             sx={{
               position: { xs: "fixed", md: "fixed" },
               right: 24,
-              zIndex: 1300, // above most stuff
+              zIndex: 1300,
             }}
           >
             Finish
@@ -114,8 +115,6 @@ export default function Example() {
             width: 12,
           },
 
-          // Row 1 — left column stacked
-          { widgetId: "stacked-1", row: 1, column: 0, level: 0, width: 12 },
           { widgetId: DigitalClockID, row: 1, column: 0, level: 1, width: 12 },
 
           // Row 1 — right column
@@ -143,14 +142,6 @@ export default function Example() {
         </Widget>
 
         <Widget
-          id="stacked-1"
-          name="Stacked A"
-          description="Another example widget"
-        >
-          <div>A content</div>
-        </Widget>
-
-        <Widget
           id={DigitalClockID}
           name={DigitalClockNAME}
           description={DigitalClockDESCRIPTION}
@@ -173,6 +164,13 @@ export default function Example() {
           description="This widget displays a table"
           headers={tableHeaders}
           data={tableData}
+          category="Data"
+        />
+        <GaugeWidget
+          id="gauge-1"
+          name="Guage Widget"
+          description="This widget displays a gauge"
+          data={value}
           category="Data"
         />
       </Dashboard>

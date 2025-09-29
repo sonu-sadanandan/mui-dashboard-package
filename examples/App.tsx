@@ -11,6 +11,7 @@ import {
   type DashboardHandle,
   TableWidget,
   GaugeWidget,
+  RadialChartWidget,
 } from "@pc2/mui-dashboard";
 
 import DigitalClock, {
@@ -24,7 +25,7 @@ import AnalogClock, {
   AnalogClockID,
   AnalogClockNAME,
 } from "./Widgets/AnalogClock";
-import { tableData, tableHeaders } from "./testData/tableData";
+import { tableData, tableHeaders, chartData } from "./testData/tableData";
 const storageKey = "dataSnackConfig";
 
 export default function Example() {
@@ -172,6 +173,25 @@ export default function Example() {
           description="This widget displays a gauge"
           data={value}
           category="Data"
+        />
+        <RadialChartWidget
+          id="rc-2"
+          name="Service Health"
+          description="Radial bars using Recharts example data"
+          data={chartData}
+          startAngle={200}
+          endAngle={-20}
+          dataKey="uv"
+          showLegend
+        />
+        <RadialChartWidget
+          id="rc-1"
+          name="CPU Utilization"
+          description="Current CPU usage"
+          data={70}
+          max={100}
+          startAngle={200}
+          endAngle={-20}
         />
       </Dashboard>
     </Box>

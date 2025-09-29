@@ -38,20 +38,33 @@ GaugeWidget.__asDashboardWidget = (props) => {
     return "red";
   };
   const gaugeEl = (
-    <Box sx={{ display: "flex", justifyContent: "center", width: "100%" }}>
-      <Gauge
-        value={props.data}
-        startAngle={-110}
-        endAngle={110}
-        width={260}
-        height={160}
+    <Box>
+      <Box sx={{ display: "flex", justifyContent: "center", width: "100%" }}>
+        <Gauge
+          value={props.data}
+          startAngle={-110}
+          endAngle={110}
+          width={260}
+          height={160}
+          sx={{
+            "& .MuiGauge-valueArc": { fill: getColor(props.data) },
+            // optionally tweak the reference arc or text too:
+            "& .MuiGauge-referenceArc": { fill: "#eeeeeed2" },
+            "& .MuiGauge-valueText": { fill: getColor(props.data) },
+          }}
+        />
+      </Box>
+      <Box
         sx={{
-          "& .MuiGauge-valueArc": { fill: getColor(props.data) },
-          // optionally tweak the reference arc or text too:
-          "& .MuiGauge-referenceArc": { fill: "#eeeeeedd" },
-          "& .MuiGauge-valueText": { fill: getColor(props.data) },
+          mt: 1.5,
+          textAlign: "center",
+          color: "text.secondary",
+          typography: "caption",
+          fontSize: "0.95rem",
         }}
-      />
+      >
+        {props.name}
+      </Box>
     </Box>
   );
 

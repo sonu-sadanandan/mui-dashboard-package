@@ -12,6 +12,12 @@ import {
   TableWidget,
   GaugeWidget,
   RadialChartWidget,
+  AreaChartWidget,
+  BarChartWidget,
+  LineChartWidget,
+  ComposedChartWidget,
+  PieChartWidget,
+  RadarChartWidget,
 } from "@pc2/mui-dashboard";
 
 import DigitalClock, {
@@ -25,7 +31,14 @@ import AnalogClock, {
   AnalogClockID,
   AnalogClockNAME,
 } from "./Widgets/AnalogClock";
-import { tableData, tableHeaders, chartData } from "./testData/tableData";
+import {
+  tableData,
+  tableHeaders,
+  chartData,
+  AreaChartData,
+  pieChartData,
+  RadialChartdata,
+} from "./testData/tableData";
 const storageKey = "dataSnackConfig";
 
 export default function Example() {
@@ -169,14 +182,14 @@ export default function Example() {
         />
         <GaugeWidget
           id="gauge-1"
-          name="Guage Widget"
+          name="Guage MUI Widget"
           description="This widget displays a gauge"
           data={value}
           category="Data"
         />
         <RadialChartWidget
           id="rc-2"
-          name="Service Health"
+          name="Multiple Value Radial Chart"
           description="Radial bars using Recharts example data"
           data={chartData}
           startAngle={200}
@@ -186,14 +199,59 @@ export default function Example() {
         />
         <RadialChartWidget
           id="rc-1"
-          name="CPU Utilization"
+          name="Single Value Radial Chart"
           description="Current CPU usage"
           data={70}
           max={100}
           startAngle={200}
           endAngle={-20}
         />
+        <AreaChartWidget
+          id="a3"
+          name="Area Chart Example"
+          data={AreaChartData}
+          showLegend
+          // colors={["#96a9b4ff", "#d32f2f", "#2e7d32"]} //optional custom colors
+        />
+        <BarChartWidget
+          id="bar1"
+          name="Bar Chart Example"
+          data={AreaChartData}
+          showLegend
+          colors={["#1976d2", "#ed6c02", "#2e7d32"]}
+        />
+        <LineChartWidget
+          id="lc-1"
+          name="Line Chart Example"
+          data={AreaChartData}
+          showLegend
+          colors={["#0de739ff", "#d73605ff", "#a127adff"]}
+        />
+        <ComposedChartWidget
+          id="cc-1"
+          name="Composed Chart Example"
+          data={AreaChartData}
+        />
+        <PieChartWidget
+          id="pie-1"
+          name="Pie Chart Example"
+          data={pieChartData}
+          innerRadius="1%"
+          outerRadius="80%"
+          showLegend
+          showTooltip={true}
+        />
+        <RadarChartWidget
+          id="radar-1"
+          name="Radar Chart Example"
+          data={RadialChartdata}
+          gridType="polygon"
+        />
       </Dashboard>
     </Box>
   );
 }
+
+// TO DO
+// See if I can pass the custom labels/Legends
+// Inside the Add widgets dialog box show which are already on dashboard and which are not.

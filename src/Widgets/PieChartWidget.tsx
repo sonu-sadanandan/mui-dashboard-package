@@ -35,12 +35,17 @@ export type PieChartWidgetProps = {
 
   // Styling
   colors?: string[]; // palette
+
+  // Formatters
   valueFormatter?: (
     value: number,
     name: string,
     percent: number
   ) => string | number;
   labelFormatter?: (name: string, value: number, percent: number) => string;
+
+  // NEW: custom display labels for slices (by raw name)
+  seriesLabelMap?: Record<string, string>;
 };
 
 const DEFAULT_COLORS = [
@@ -74,25 +79,27 @@ const PieChartInner: React.FC<PieChartWidgetProps> = (props) => {
     colors = DEFAULT_COLORS,
     valueFormatter,
     labelFormatter,
+    seriesLabelMap,
   } = props;
 
-  // Build stable color map by slice name
+  const getRawName = (d: any) => String(d?.[nameKey]);
+  const displayOf = (raw: string) => seriesLabelMap?.[raw] ?? raw;
+
+  // Stable color map by raw slice name
   const colorByName = React.useMemo(() => {
     const map = new Map<string, string>();
-    data.forEach((d, i) =>
-      map.set(String(d[nameKey]), colors[i % colors.length])
-    );
+    data.forEach((d, i) => map.set(getRawName(d), colors[i % colors.length]));
     return map;
   }, [data, nameKey, colors]);
 
-  // Interactive legend: toggling slices on/off by name
+  // Interactive legend: toggling slices ON/OFF by raw name
   const [activeKeys, setActiveKeys] = React.useState<Set<string>>(
-    () => new Set(data.map((d) => String(d[nameKey])))
+    () => new Set(data.map(getRawName))
   );
 
-  // keep active set in sync if data changes
+  // Sync actives if data changes
   React.useEffect(() => {
-    const names = new Set(data.map((d) => String(d[nameKey])));
+    const names = new Set(data.map(getRawName));
     setActiveKeys((prev) => {
       const next = new Set<string>();
       for (const n of names) next.add(prev.has(n) ? n : n);
@@ -110,49 +117,59 @@ const PieChartInner: React.FC<PieChartWidgetProps> = (props) => {
 
   // Only render active slices; keep color mapping stable
   const filtered = React.useMemo(
-    () => data.filter((d) => activeKeys.has(String(d[nameKey]))),
-    [data, activeKeys, nameKey]
+    () => data.filter((d) => activeKeys.has(getRawName(d))),
+    [data, activeKeys]
   );
 
-  // Legend payload in fixed order using original data
+  // Legend items with custom labels but raw toggle keys
   const legendItems = React.useMemo(
     () =>
-      data.map((d) => ({
-        value: String(d[nameKey]),
-        color: colorByName.get(String(d[nameKey]))!,
-        type: "square" as const,
-      })),
-    [data, nameKey, colorByName]
+      data.map((d) => {
+        const raw = getRawName(d);
+        return {
+          value: raw, // raw key (toggle id)
+          label: displayOf(raw), // display label
+          color: colorByName.get(raw)!,
+          type: "square" as const,
+        };
+      }),
+    [data, colorByName, seriesLabelMap]
   );
 
-  const renderLegend = (legendProps: any) => (
+  const renderLegend = () => (
     <LegendPills
-      payload={legendProps.payload as any[]}
+      // We pass our enriched items so labels are correct & stable
+      payload={legendItems as any[]}
       fallback={legendItems}
       activeKeys={activeKeys}
       onToggle={toggleKey}
     />
   );
 
-  // Tooltip + label helpers
-  const formatTooltip = (v: any, _n: any, _item: any, idx: number) => {
-    const nameStr = String(filtered[idx]?.[nameKey] ?? "");
+  // Tooltip formatter — look up the hovered slice from the item's payload,
+  // then compute percent over ACTIVE total and apply custom label mapping.
+  const tooltipFormatter = (v: any, _n: any, item: any) => {
+    const raw = String(item?.payload?.[nameKey] ?? "");
     const val = typeof v === "number" ? v : Number(v);
-    // compute percent relative to active total
     const total =
-      filtered.reduce((s, d) => s + Number(d[valueKey] as number), 0) || 1;
+      filtered.reduce(
+        (s, d) => s + Number((d as any)[valueKey] as number),
+        0
+      ) || 1;
     const pct = val / total;
-    const out = valueFormatter ? valueFormatter(val, nameStr, pct) : val;
-    return [out, nameStr];
+    const label = displayOf(raw);
+    const out = valueFormatter ? valueFormatter(val, label, pct) : val;
+    return [out, label];
   };
 
+  // On-slice label (if enabled) with custom label mapping
   const labelFn = (p: any) => {
     const val = Number(p.value);
-    const nameStr = String(p.name);
+    const raw = String(p.name);
     const pct = p.percent ?? 0;
-    if (labelFormatter) return labelFormatter(nameStr, val, pct);
-    // Default: "Name (12%)"
-    return `${nameStr} (${Math.round(pct * 100)}%)`;
+    const label = displayOf(raw);
+    if (labelFormatter) return labelFormatter(label, val, pct);
+    return `${label} (${Math.round(pct * 100)}%)`;
   };
 
   return (
@@ -170,32 +187,23 @@ const PieChartInner: React.FC<PieChartWidgetProps> = (props) => {
               endAngle={endAngle}
               isAnimationActive
               label={showLabels ? labelFn : undefined}
-              // ensure consistent order
               paddingAngle={1}
             >
               {filtered.map((entry) => {
-                const n = String(entry[nameKey]);
-                const c = colorByName.get(n) ?? DEFAULT_COLORS[0];
-                return <Cell key={`cell-${n}`} fill={c} />;
+                const raw = getRawName(entry);
+                const c = colorByName.get(raw) ?? DEFAULT_COLORS[0];
+                return <Cell key={`cell-${raw}`} fill={c} />;
               })}
             </Pie>
 
-            {showTooltip && (
-              <Tooltip
-                formatter={(v: any, _name: any, item: any) =>
-                  formatTooltip(v, _name, item, item?.index ?? 0)
-                }
-              />
-            )}
+            {showTooltip && <Tooltip formatter={tooltipFormatter} />}
 
             {showLegend && (
               <Legend
                 verticalAlign="bottom"
                 align="center"
                 wrapperStyle={{ paddingTop: 8 }}
-                content={(legendProps: any) =>
-                  renderLegend({ ...legendProps, payload: legendItems })
-                }
+                content={renderLegend}
               />
             )}
           </PieChart>

@@ -13,6 +13,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import LegendPills from "../components/LegendPills";
 
 export type ComposedChartWidgetProps = {
   id: string;
@@ -44,12 +45,13 @@ export type ComposedChartWidgetProps = {
 
   // Colors palette (cycled across all series)
   colors?: string[];
-
   // Axis and tooltip formatters (must return string for ticks)
   xTickFormatter?: (x: any, index: number) => string;
   yLeftTickFormatter?: (y: number, index: number) => string;
   yRightTickFormatter?: (y: number, index: number) => string;
-  valueFormatter?: (value: number, key: string) => string | number;
+  valueFormatter?: (value: number, keyOrLabel: string) => string | number;
+
+  seriesLabelMap?: Record<string, string>;
 };
 
 const DEFAULT_COLORS = [
@@ -106,7 +108,10 @@ function inferAllNumericKeys(
 }
 
 function makeGradId(widgetId: string, seriesKey: string) {
-  return `compGrad_${widgetId.replace(/\W/g, "_")}__${seriesKey.replace(/\W/g, "_")}`;
+  return `compGrad_${widgetId.replace(/\W/g, "_")}__${seriesKey.replace(
+    /\W/g,
+    "_"
+  )}`;
 }
 
 // ---------- Inner (hooks live here) ----------
@@ -140,6 +145,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
     yLeftTickFormatter,
     yRightTickFormatter,
     valueFormatter,
+    seriesLabelMap,
   } = props;
 
   const { rows, xKey } = React.useMemo(
@@ -183,7 +189,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
     [colors]
   );
 
-  // Build series descriptors (keep a stable order: bars -> lines -> areas -> scatters)
+  // Build series descriptors (stable order: bars -> lines -> areas -> scatters)
   type SeriesDesc = {
     key: string;
     type: "bar" | "line" | "area" | "scatter";
@@ -222,6 +228,71 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
 
   // Helpers for axis selection
   const isRight = (key: string) => rightAxisKeys.includes(key);
+
+  // ---- interactive toggling state (by raw keys) ----
+  const allKeys = React.useMemo(() => series.map((s) => s.key), [series]);
+
+  const [activeKeys, setActiveKeys] = React.useState<Set<string>>(
+    () => new Set(allKeys)
+  );
+
+  React.useEffect(() => {
+    setActiveKeys((prev) => {
+      const next = new Set<string>();
+      for (const k of allKeys) next.add(prev.has(k) ? k : k);
+      return next;
+    });
+  }, [allKeys]);
+
+  const toggleKey = (k: string) =>
+    setActiveKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
+
+  // ---- NEW: legend items with display labels but raw toggle keys ----
+  const legendItems = React.useMemo(
+    () =>
+      series.map((s) => ({
+        value: s.key, // raw key (toggle id)
+        label: seriesLabelMap?.[s.key] ?? s.key, // display label
+        color: s.color,
+        type:
+          s.type === "bar"
+            ? ("square" as const)
+            : s.type === "area"
+              ? ("square" as const)
+              : ("line" as const),
+      })),
+    [series, seriesLabelMap]
+  );
+
+  // ---- NEW: Legend content using LegendPills with enriched payload ----
+  const renderLegend = (legendProps: any) => {
+    type RP = {
+      value: string;
+      color?: string;
+      type?: "line" | "square" | "circle";
+    } & Record<string, any>;
+    const enriched =
+      (legendProps.payload as RP[] | undefined)?.map((it) => ({
+        value: String(it.value), // raw key for toggling
+        label: seriesLabelMap?.[String(it.value)] ?? String(it.value),
+        color: it.color,
+        type: (it.type as any) ?? "square",
+      })) ?? undefined;
+
+    return (
+      <LegendPills
+        payload={enriched}
+        fallback={legendItems}
+        activeKeys={activeKeys}
+        onToggle={toggleKey}
+      />
+    );
+  };
 
   return (
     <Box>
@@ -272,16 +343,25 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
               <Tooltip
                 formatter={(value: any, key: any) => {
                   const num = typeof value === "number" ? value : Number(value);
+                  const display = seriesLabelMap?.[String(key)] ?? String(key);
                   const out = valueFormatter
-                    ? valueFormatter(num, String(key))
+                    ? valueFormatter(num, display)
                     : num;
-                  return [out, String(key)];
+                  return [out, display];
                 }}
               />
             )}
-            {showLegend && <Legend />}
 
-            {/* Render series */}
+            {showLegend && (
+              <Legend
+                verticalAlign="bottom"
+                align="center"
+                wrapperStyle={{ paddingTop: 8 }}
+                content={renderLegend}
+              />
+            )}
+
+            {/* Render series; hide based on toggles */}
             {series.map(({ key, type, color }) => {
               const yAxisId = isRight(key) ? "right" : "left";
               if (type === "bar") {
@@ -294,6 +374,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
                     stackId={stackedBars ? "stack" : undefined}
                     barSize={barSize}
                     radius={roundedBars ? [6, 6, 0, 0] : 0}
+                    hide={!activeKeys.has(key)}
                   />
                 );
               }
@@ -308,6 +389,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
                     strokeWidth={2}
                     dot={showLineDots}
                     activeDot={{ r: 4 }}
+                    hide={!activeKeys.has(key)}
                   />
                 );
               }
@@ -323,6 +405,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
                     fill={`url(#${gradId})`}
                     fillOpacity={1}
                     activeDot={{ r: 3 }}
+                    hide={!activeKeys.has(key)}
                   />
                 );
               }
@@ -334,6 +417,7 @@ const ComposedChartInner: React.FC<ComposedChartWidgetProps> = (props) => {
                   yAxisId={yAxisId}
                   fill={color}
                   shape="circle"
+                  hide={!activeKeys.has(key)}
                 />
               );
             })}

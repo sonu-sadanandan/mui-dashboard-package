@@ -9,6 +9,7 @@ import { Box } from "@mui/material";
  */
 export type LegendItem = {
   value: string; // series key / label
+  label?: string;
   color?: string; // swatch color
   type?: "circle" | "square" | "line";
 };
@@ -50,6 +51,7 @@ const LegendPills: React.FC<LegendPillsProps> = ({
     >
       {items.map((item) => {
         const k = String(item.value);
+        const text = item.label ?? k;
         const on = activeKeys.has(k);
         return (
           <Box
@@ -78,7 +80,7 @@ const LegendPills: React.FC<LegendPillsProps> = ({
                 borderRadius: item.type === "circle" ? swatchSize / 2 : 2,
               }}
             />
-            <span style={{ fontSize }}>{k}</span>
+            <span style={{ fontSize }}>{text}</span>
           </Box>
         );
       })}

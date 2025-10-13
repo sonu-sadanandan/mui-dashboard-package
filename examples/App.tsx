@@ -47,6 +47,9 @@ export default function Example() {
   // host-controlled edit mode
   const [edit, setEdit] = React.useState(false);
 
+  //custom labels
+  const customLabels = ["L1", "L2", "L3", "L4", "L5", "L6"];
+
   // simple options menu state
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);
@@ -212,6 +215,11 @@ export default function Example() {
           data={AreaChartData}
           showLegend
           // colors={["#96a9b4ff", "#d32f2f", "#2e7d32"]} //optional custom colors
+          seriesLabelMap={{
+            uv: "Unique Visitors",
+            pv: "Page Views",
+            amt: "Revenue (€)",
+          }}
         />
         <BarChartWidget
           id="bar1"
@@ -219,6 +227,11 @@ export default function Example() {
           data={AreaChartData}
           showLegend
           colors={["#1976d2", "#ed6c02", "#2e7d32"]}
+          seriesLabelMap={{
+            uv: "Unique Visitors",
+            pv: "Page Views",
+            amt: "Revenue (€)",
+          }}
         />
         <LineChartWidget
           id="lc-1"
@@ -226,11 +239,21 @@ export default function Example() {
           data={AreaChartData}
           showLegend
           colors={["#0de739ff", "#d73605ff", "#a127adff"]}
+          seriesLabelMap={{
+            uv: "Unique Visitors",
+            pv: "Page Views",
+            amt: "Revenue (€)",
+          }}
         />
         <ComposedChartWidget
           id="cc-1"
           name="Composed Chart Example"
           data={AreaChartData}
+          seriesLabelMap={{
+            uv: "Unique Visitors",
+            pv: "Page Views",
+            amt: "Revenue (€)",
+          }}
         />
         <PieChartWidget
           id="pie-1"
@@ -239,13 +262,24 @@ export default function Example() {
           innerRadius="1%"
           outerRadius="80%"
           showLegend
-          showTooltip={true}
+          seriesLabelMap={{
+            "Group A": "Direct Visits",
+            "Group B": "Referrals",
+            "Group C": "Social Media",
+            "Group D": "dhscoih",
+            "Group E": "jksdnckjsd",
+          }}
         />
         <RadarChartWidget
           id="radar-1"
           name="Radar Chart Example"
           data={RadialChartdata}
           gridType="polygon"
+          seriesLabelMap={{
+            A: "Kroos",
+            B: "Reus",
+            C: "Ronaldo",
+          }}
         />
       </Dashboard>
     </Box>

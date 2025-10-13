@@ -30,7 +30,7 @@ export type BarChartWidgetProps = {
 
   colors?: string[]; // palette
   valueFormatter?: (value: number, key: string) => string | number;
-
+  seriesLabelMap?: Record<string, string>;
   xTickFormatter?: (x: any, index: number) => string;
   yTickFormatter?: (y: number, index: number) => string;
 };
@@ -132,21 +132,36 @@ const BarChartInner: React.FC<BarChartWidgetProps> = (props) => {
     () =>
       seriesStyles.map((s) => ({
         value: s.key,
+        label: props.seriesLabelMap?.[s.key] ?? s.key,
         color: s.color,
         type: "square" as const,
       })),
-    [seriesStyles]
+    [seriesStyles, props.seriesLabelMap]
   );
 
   // Adapter to use LegendPills with Recharts Legend's `content` callback
-  const renderLegend = (legendProps: any) => (
-    <LegendPills
-      payload={legendProps.payload as any[]}
-      fallback={legendItems}
-      activeKeys={activeKeys}
-      onToggle={toggleKey}
-    />
-  );
+  const renderLegend = (legendProps: any) => {
+    type RP = {
+      value: string;
+      color?: string;
+      type?: "line" | "square" | "circle";
+    } & Record<string, any>;
+    const enriched = (legendProps.payload as RP[] | undefined)?.map((it) => ({
+      value: String(it.value), // raw key for toggling
+      label: props.seriesLabelMap?.[String(it.value)] ?? String(it.value),
+      color: it.color,
+      type: (it.type as any) ?? "line",
+    }));
+
+    return (
+      <LegendPills
+        payload={enriched}
+        fallback={legendItems}
+        activeKeys={activeKeys}
+        onToggle={toggleKey}
+      />
+    );
+  };
 
   return (
     <Box>
@@ -171,10 +186,12 @@ const BarChartInner: React.FC<BarChartWidgetProps> = (props) => {
               <Tooltip
                 formatter={(value: any, key: any) => {
                   const num = typeof value === "number" ? value : Number(value);
+                  const display =
+                    props.seriesLabelMap?.[String(key)] ?? String(key);
                   const out = valueFormatter
-                    ? valueFormatter(num, String(key))
+                    ? valueFormatter(num, display)
                     : num;
-                  return [out, String(key)];
+                  return [out, display];
                 }}
               />
             )}

@@ -204,12 +204,13 @@ export const RadialChartdata: {
   subject: string;
   A: number;
   B: number;
+  C: number;
   fullMark: number;
 }[] = [
-  { subject: "Math", A: 120, B: 110, fullMark: 150 },
-  { subject: "Chinese", A: 98, B: 130, fullMark: 150 },
-  { subject: "English", A: 86, B: 130, fullMark: 150 },
-  { subject: "Geography", A: 99, B: 100, fullMark: 150 },
-  { subject: "Physics", A: 85, B: 90, fullMark: 150 },
-  { subject: "History", A: 65, B: 85, fullMark: 150 },
+  { subject: "Math", A: 120, B: 110, C: 100, fullMark: 150 },
+  { subject: "Chinese", A: 98, B: 130, C: 90, fullMark: 150 },
+  { subject: "English", A: 86, B: 130, C: 89, fullMark: 150 },
+  { subject: "Geography", A: 99, B: 100, C: 90, fullMark: 150 },
+  { subject: "Physics", A: 85, B: 90, C: 92, fullMark: 150 },
+  { subject: "History", A: 65, B: 85, C: 10, fullMark: 150 },
 ];

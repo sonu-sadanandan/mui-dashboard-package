@@ -41,6 +41,7 @@ export type RadarChartWidgetProps = {
   fillOpacity?: number; // default 0.2
 
   // Formatters
+  seriesLabelMap?: Record<string, string>; // optional label overrides for series keys
   valueFormatter?: (value: number, seriesKey: string) => string | number;
   angleTickFormatter?: (label: string, index: number) => string;
   radiusTickFormatter?: (value: number, index: number) => string;
@@ -63,15 +64,6 @@ function inferAngleKey(row: RadarDatum): string {
   for (const k of Object.keys(row)) if (typeof row[k] !== "number") return k;
   return Object.keys(row)[0] ?? "subject";
 }
-
-// function toTickItems(
-//   ticks?: Array<number | string | { value: number | string }>
-// ): ReadonlyArray<{ value: number | string }> | undefined {
-//   if (!ticks) return undefined;
-//   return ticks.map((t) =>
-//     typeof t === "number" || typeof t === "string" ? { value: t } : t
-//   );
-// }
 
 function inferSeriesKeys(rows: RadarDatum[], angleKey: string): string[] {
   if (!rows.length) return [];
@@ -161,22 +153,29 @@ const RadarChartInner: React.FC<RadarChartWidgetProps> = (props) => {
     () =>
       seriesStyles.map((s) => ({
         value: s.key,
+        label: props.seriesLabelMap?.[s.key] ?? s.key,
         color: s.color,
         type: "square" as const,
       })),
-    [seriesStyles]
+    [seriesStyles, props.seriesLabelMap]
   );
 
-  const renderLegend = (legendProps: any) => (
-    <LegendPills
-      payload={legendProps.payload as any[]}
-      fallback={legendItems}
-      activeKeys={activeKeys}
-      onToggle={toggleKey}
-    />
-  );
+  const renderLegend = (legendProps: any) => {
+    const payloadWithLabels =
+      (legendProps.payload as any[])?.map((it) => ({
+        ...it,
+        label: props.seriesLabelMap?.[String(it.value)] ?? String(it.value),
+      })) ?? undefined;
+    return (
+      <LegendPills
+        payload={payloadWithLabels}
+        fallback={legendItems}
+        activeKeys={activeKeys}
+        onToggle={toggleKey}
+      />
+    );
+  };
 
-  // radius domain: prefer radiusMaxKey/fullMark if present, else compute max across active series
   const radiusMax = React.useMemo(() => {
     if (!data.length) return 0;
     if (radiusMaxKey && data[0][radiusMaxKey] != null) {
@@ -219,10 +218,10 @@ const RadarChartInner: React.FC<RadarChartWidgetProps> = (props) => {
               <Tooltip
                 formatter={(value: any, key: any) => {
                   const num = typeof value === "number" ? value : Number(value);
-                  const out = valueFormatter
-                    ? valueFormatter(num, String(key))
-                    : num;
-                  return [out, String(key)];
+                  const label =
+                    props.seriesLabelMap?.[String(key)] ?? String(key); // <-- use mapping
+                  const out = valueFormatter ? valueFormatter(num, label) : num;
+                  return [out, label];
                 }}
               />
             )}

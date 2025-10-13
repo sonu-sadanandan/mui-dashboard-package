@@ -675,6 +675,23 @@ const Dashboard = React.forwardRef<DashboardHandle, DashboardProps>(
         }));
     }, [contents, configState]);
 
+    const allWidgets: AddableWidget[] = React.useMemo(
+      () =>
+        contents.map((c) => ({
+          id: c.id,
+          name: c.name,
+          description: c.description,
+          category: (c as any).category ?? "General",
+        })),
+      [contents]
+    );
+
+    // What is currently on the dashboard (visible)
+    const addedIds: string[] = React.useMemo(
+      () => configState.filter((c) => c.show).map((c) => c.id),
+      [configState]
+    );
+
     // ---------- UI ----------
     return (
       <>
@@ -685,7 +702,10 @@ const Dashboard = React.forwardRef<DashboardHandle, DashboardProps>(
             open={addWidgetOpen}
             onClose={closeDataSnackSelector}
             widgets={availableToAdd}
+            allWidgets={allWidgets}
+            addedIds={addedIds}
             onSelect={(id) => addDataSnackToConfig(id)}
+            showAdded
           />
 
           {loginStatus ? (

@@ -5,7 +5,6 @@ import {
   AccordionSummary,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -277,42 +276,24 @@ export default function AddWidgetDialog({
               variant="scrollable"
               scrollButtons="auto"
             >
-              {groups.map(([cat, items], i) => {
-                const availableCount = useCatalogMode
-                  ? items.filter((w) => !addedSet.has(w.id)).length
-                  : items.length;
-                const addedCount = useCatalogMode
-                  ? items.length - availableCount
-                  : 0;
-                return (
-                  <Tab
-                    key={cat}
-                    id={`tab-${i}`}
-                    aria-controls={`panel-${i}`}
-                    label={
-                      <Box
-                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                      >
-                        <span>{cat}</span>
-                        <Chip
-                          size="small"
-                          label={`${availableCount} avail`}
-                          color="primary"
-                          variant="outlined"
-                        />
-                        {useCatalogMode && showAdded && (
-                          <Chip
-                            size="small"
-                            label={`${addedCount} added`}
-                            color="success"
-                            variant="outlined"
-                          />
-                        )}
-                      </Box>
-                    }
-                  />
-                );
-              })}
+              {groups.map(([cat], i) => (
+                <Tab
+                  key={cat}
+                  id={`tab-${i}`}
+                  aria-controls={`panel-${i}`}
+                  label={
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        textTransform: "none",
+                        fontSize: "0.95rem",
+                      }}
+                    >
+                      {cat}
+                    </Typography>
+                  }
+                />
+              ))}
             </Tabs>
           </Box>
 

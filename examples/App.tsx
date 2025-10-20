@@ -46,10 +46,6 @@ export default function Example() {
 
   // host-controlled edit mode
   const [edit, setEdit] = React.useState(false);
-
-  //custom labels
-  const customLabels = ["L1", "L2", "L3", "L4", "L5", "L6"];
-
   // simple options menu state
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);
@@ -285,7 +281,3 @@ export default function Example() {
     </Box>
   );
 }
-
-// TO DO
-// See if I can pass the custom labels/Legends
-// Inside the Add widgets dialog box show which are already on dashboard and which are not.

@@ -145,7 +145,6 @@ export default function AddWidgetDialog({
                 </Box>
               }
               secondary={w.description}
-              // primaryTypographyProps={{ fontWeight: 600 }}
             />
           </ListItemButton>
         </span>

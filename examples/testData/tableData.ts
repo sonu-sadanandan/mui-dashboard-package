@@ -74,7 +74,7 @@ export const tableData: string[][] = [
   ],
 ];
 
-export const chartData: {
+export const RadialChartData: {
   name: string;
   uv: number;
   pv: number;
@@ -124,7 +124,7 @@ export const chartData: {
   },
 ];
 
-export const AreaChartData: {
+export const chartData: {
   name: string;
   uv: number;
   pv: number;

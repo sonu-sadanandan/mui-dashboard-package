@@ -34,8 +34,8 @@ import AnalogClock, {
 import {
   tableData,
   tableHeaders,
+  RadialChartData,
   chartData,
-  AreaChartData,
   pieChartData,
   RadialChartdata,
 } from "./testData/tableData";
@@ -190,7 +190,7 @@ export default function Example() {
           id="rc-2"
           name="Multiple Value Radial Chart"
           description="Radial bars using Recharts example data"
-          data={chartData}
+          data={RadialChartData}
           startAngle={200}
           endAngle={-20}
           dataKey="uv"
@@ -208,7 +208,7 @@ export default function Example() {
         <AreaChartWidget
           id="a3"
           name="Area Chart Example"
-          data={AreaChartData}
+          data={chartData}
           showLegend
           // colors={["#96a9b4ff", "#d32f2f", "#2e7d32"]} //optional custom colors
           seriesLabelMap={{
@@ -220,7 +220,7 @@ export default function Example() {
         <BarChartWidget
           id="bar1"
           name="Bar Chart Example"
-          data={AreaChartData}
+          data={chartData}
           showLegend
           colors={["#1976d2", "#ed6c02", "#2e7d32"]}
           seriesLabelMap={{
@@ -232,7 +232,7 @@ export default function Example() {
         <LineChartWidget
           id="lc-1"
           name="Line Chart Example"
-          data={AreaChartData}
+          data={chartData}
           showLegend
           colors={["#0de739ff", "#d73605ff", "#a127adff"]}
           seriesLabelMap={{
@@ -244,7 +244,7 @@ export default function Example() {
         <ComposedChartWidget
           id="cc-1"
           name="Composed Chart Example"
-          data={AreaChartData}
+          data={chartData}
           seriesLabelMap={{
             uv: "Unique Visitors",
             pv: "Page Views",

@@ -7,10 +7,8 @@ export type DragStartDeps = {
   getConfigIndex: (id: string | null) => number;
 };
 
-/**
- * Prepare drag preview, set the dragged widget in state, and
- * make the original element nearly transparent (not fully hidden to keep the drag alive).
- */
+// Prepare drag preview, set the dragged widget in state, and
+// make the original element nearly transparent (not fully hidden to keep the drag alive).
 export default function handleDragStart(
   event: React.DragEvent<HTMLDivElement>,
   { setDragConfig, configState, getConfigIndex }: DragStartDeps

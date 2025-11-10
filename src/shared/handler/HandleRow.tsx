@@ -6,8 +6,8 @@ import { type WidgetConfig } from "../../components/Widget";
 import customClasses from "../../css/custom.module.css";
 import { PositionType } from "../../types/types";
 
-/** TUNE HERE: minimum card width and max columns per breakpoint */
-const MIN_CARD_WIDTH_PX = 260; // cards won't shrink below this
+// TUNE HERE: minimum card width and max columns per breakpoint
+const MIN_CARD_WIDTH_PX = 260;
 // const MAX_COLS = {
 //   xs: 1,
 //   sm: 2,
@@ -16,7 +16,7 @@ const MIN_CARD_WIDTH_PX = 260; // cards won't shrink below this
 //   xl: 6, // and 6 on extra large; bump as you like
 // } as const;
 
-/* Visibility flags per breakpoint for the "new column" add buttons */
+// Visibility flags per breakpoint for the "new column" add buttons
 type ColVisibility = {
   xs: boolean;
   sm: boolean;
@@ -25,10 +25,8 @@ type ColVisibility = {
   xl: boolean;
 };
 
-/**
- * Decide if a new column button should be visible.
- * We no longer cap at 4; show whenever editing (plus the existing "moveItem" relaxation).
- */
+// Decide if a new column button should be visible.
+// We no longer cap at 4; show whenever editing (plus the existing "moveItem" relaxation).
 function canCreateNewColumn(
   rowIndex: number,
   configState: WidgetConfig[],
@@ -60,7 +58,7 @@ function canCreateNewColumn(
   };
 }
 
-/** Arguments required by handleRow (no hidden dependencies) */
+// Arguments required by handleRow (no hidden dependencies)
 export type HandleRowArgs = {
   row: WidgetConfig[][];
   rowIndex: number;
@@ -83,10 +81,7 @@ export type HandleRowArgs = {
     refConfig: WidgetConfig
   ) => void;
 
-  /**
-   * Provide the renderer for a column (handleColumn binding).
-   * Keeps this file independent of column implementation.
-   */
+  //  Provide the renderer for a column (handleColumn binding).
   renderColumn: (
     column: WidgetConfig[],
     rowIndex: number,
@@ -94,7 +89,7 @@ export type HandleRowArgs = {
   ) => JSX.Element[];
 };
 
-/** Render a row of the config grid */
+// Render a row of the config grid
 export function handleRow({
   row,
   rowIndex,

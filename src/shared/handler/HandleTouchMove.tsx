@@ -7,10 +7,9 @@ export type TouchMoveDeps = {
   updateTouchDropElement: (el: HTMLElement | null) => void;
 };
 
-/**
- * Moves the "touch-item" preview with the finger, auto-scrolls near edges,
- * and highlights drop targets (elements with class "drop-indicator").
- */
+// Moves the "touch-item" preview with the finger, auto-scrolls near edges,
+// and highlights drop targets (elements with class "drop-indicator").
+
 export default function handleTouchMove(
   event: React.TouchEvent<HTMLDivElement>,
   {

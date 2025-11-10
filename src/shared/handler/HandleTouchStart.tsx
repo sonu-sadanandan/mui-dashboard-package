@@ -14,13 +14,11 @@ export type TouchStartDeps = {
   isSmallScreen: () => boolean;
 };
 
-/**
- * Begins a touch-based drag:
- * - Taps visible badge bubbles
- * - Sets the dragged widget in state
- * - Creates a lightweight floating preview ("touch-item")
- * - Hides the original element (opacity 0)
- */
+// Begins a touch-based drag:
+// Taps visible badge bubbles
+// Sets the dragged widget in state
+// Creates a lightweight floating preview ("touch-item")
+// Hides the original element (opacity 0)
 export default function handleTouchStart(
   event: React.TouchEvent<HTMLDivElement>,
   {

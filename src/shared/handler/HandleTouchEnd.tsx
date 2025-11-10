@@ -15,13 +15,11 @@ export type TouchEndDeps = {
   setDragConfig: (c: WidgetConfig | null) => void;
 };
 
-/**
- * Finalizes a touch-drag:
- * - Removes the floating preview ("touch-item")
- * - If dropped on a valid indicator, calls reconfigurePosition
- * - Clears highlight and restores the original element's opacity
- * - Resets drag state
- */
+// Finalizes a touch-drag:
+// Removes the floating preview ("touch-item")
+// If dropped on a valid indicator, calls reconfigurePosition
+// Clears highlight and restores the original element's opacity
+// Resets drag state
 export default function handleTouchEnd(
   event: React.TouchEvent<HTMLDivElement>,
   {

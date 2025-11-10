@@ -4,7 +4,7 @@ export type DragEndDeps = {
   setDragConfig: (v: null) => void;
 };
 
-/* * Cleans up after a drag ends: removes any drag previews, makes the original */
+// Cleans up after a drag ends: removes any drag previews, makes the original
 export default function handleDragEnd(
   event: React.DragEvent<HTMLDivElement>,
   { setDragConfig }: DragEndDeps

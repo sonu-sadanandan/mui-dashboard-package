@@ -1,0 +1,34 @@
+default:
+  image: node:latest
+  tags:
+    - pc2-services
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages: [build, publish]
+
+build:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+  script:
+    - npm ci --no-audit --fund=false
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+
+publish-npm:
+  stage: publish
+  needs: ["build"]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "always-auth=true" > .npmrc
+    - echo "@pc2:registry=https://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/" > .npmrc
+    - echo "//${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" >> .npmrc
+    - npm publish
